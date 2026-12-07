@@ -34,7 +34,9 @@ Same as `npm start`, but it restarts the process every time you save a file.
 
 ## How it plays
 
-1. **Five letters.** Every prompt is the first 5 letters of a real word (a starts prompt, like `INTER...`) or its last 5 (an ends prompt, like `...ATION`). The words come from `bot.words.pick`: 7 to 14 letters, common words first, and plain ones only (no spaces, hyphens or apostrophes), so a prompt is never the whole word it came from, and that word always solves it.
+1. **Five letters.** Every prompt is 5 letters of a real word. The words come from `bot.words.pick`: 7 to 14 letters, common words first, and plain ones only (no spaces, hyphens or apostrophes), so a prompt is never the whole word it came from, and that word always solves it.
+   - **Mostly contains** (the pool keeps one starts or ends prompt for every 3 contains ones, `EDGES_PER_CONTAINS`): 5 letters from inside the word, like `TERNA` from INTERNATIONAL. `bot.words.count` only counts parts of up to 4 letters, so a chunk is kept only when at least 30 dictionary words contain each of its two 4-letter halves (`MIN_WORDS`). That weeds out chunks almost nothing else contains, like `OKKEE` from BOOKKEEPER; up to 3 chunks are tried per word.
+   - **Some starts and ends**: the word's first 5 letters (`INTER...`) or its last 5 (`...ATION`).
 2. **Every language.** Each language a room plays gets its own pool, and a room with several languages gets prompts for each of them in turn.
 3. **No counts.** Word Bomb counts words only for parts of 1 to 4 letters, so these prompts show without a word count.
 
@@ -45,9 +47,9 @@ Turns never wait for this process: when it's slow, offline or out of prompts, th
 | | |
 |---|---|
 | `server.ts` | Connects with the key from `.env` and answers every ask with `fives.next(ask)` |
-| `src/fives.ts` | A pool of 5 letter prompts per language, built from word picks |
+| `src/fives.ts` | A pool of 5 letter prompts per language, built from word picks and counts |
 
-A language's pool starts empty, so its first ask waits for 8 picks. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks, so a busy feed stays far under the daily quota.
+A language's pool starts empty, so its first ask waits for 8 picks and their counts. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks or counts, so a busy feed stays far under the daily quotas (10,000 `pick` and 10,000 `count` calls).
 
 To make it yours, change `LENGTH` in `src/fives.ts` for another prompt length (1 to 6 letters; words are picked at least 2 letters longer), `POOL` for a bigger or smaller pool, or the `pick` query for rarer words.
 
