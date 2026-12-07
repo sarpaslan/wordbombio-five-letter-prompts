@@ -1,8 +1,8 @@
 {
-  "name": "wordbombio-prompt-ladder",
+  "name": "wordbombio-five-letter-prompts",
   "version": "1.0.0",
   "private": true,
-  "description": "A Word Bomb prompt feed for the classic circle game: syllables that climb in difficulty, with question rounds in between",
+  "description": "A Word Bomb game mode with no client: the classic circle game where every prompt is 5 letters long",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@wordbombio/sdk": "^3.0.0",
+    "@wordbombio/sdk": "^4.0.0",
     "tsx": "^4.19.2"
   },
   "devDependencies": {

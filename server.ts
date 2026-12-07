@@ -1,14 +1,14 @@
 import { WordBomb } from "@wordbombio/sdk";
-import { Ladder } from "./src/ladder.js";
+import { FiveLetters } from "./src/fives.js";
 
 const bot = await WordBomb.connect();
-const ladder = new Ladder(bot.words);
+const fives = new FiveLetters(bot.words);
 
 bot.prompts(async (ask) => {
-  const prompts = await ladder.next(ask);
-  console.log(`[ladder] room ${ask.room} asked for ${ask.count} (${ask.languages.join(", ")}), sent ${prompts.length} at level ${ladder.level(ask.room)}`);
+  const prompts = await fives.next(ask);
+  console.log(`[fives] room ${ask.room} asked for ${ask.count} (${ask.languages.join(", ")}), sent ${prompts.length}`);
   return prompts;
 });
 
-bot.on("error", (e) => console.error("[ladder]", e));
-console.log(`[ladder] ${bot.me.name} is ready to feed prompts`);
+bot.on("error", (e) => console.error("[fives]", e));
+console.log(`[fives] ${bot.me.name} is ready to feed 5 letter prompts`);
