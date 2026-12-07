@@ -1,6 +1,6 @@
 # Prompt Ladder
 
-A prompt feed for the classic Word Bomb circle game. Word Bomb runs the room as usual (turns, hearts, the timer, the dictionary, every player's screen) and this application only decides what the prompts are: syllables that get harder the longer a room plays, with a quick question every few turns.
+A Word Bomb game mode with no client of its own. Without an `index.html`, Word Bomb plays the room with its classic circle game (turns, hearts, the timer, the dictionary, every player's screen) and this application only decides what the prompts are: syllables that get harder the longer a room plays, with a quick question every few turns.
 
 There's no client and no game state here, just one small Node process built on `bot.prompts` from `@wordbombio/sdk`.
 
@@ -22,7 +22,7 @@ You need Node 22.12 or newer.
    npm start
    ```
 
-4. In Word Bomb, make a room in the classic mode and keep the **Custom** scenario. Turn on **Practice**, open **Custom Prompter**, go to its **App** tab and pick your application, then start the game. The terminal logs every time the room asks for prompts.
+4. In Word Bomb, make a room, pick the **Apps** tile, select your application and start the game. The terminal logs every time the room asks for prompts.
 
 ## Live reload
 
@@ -61,7 +61,8 @@ To make it yours:
 
 - **`MODE_OFF` in the terminal.** Game mode is off for the application. Turn it on in its settings and the feed starts by itself.
 - **Key errors.** `INVALID` means `WORDBOMB_KEY` is missing or doesn't look like a key, and `AUTH_FAILED` means the key is wrong or was reset. Copy it again from https://wordbomb.io/bots into `.env` in this folder.
-- **No App tab in the custom prompter.** Applications are switched off on the site right now, or the room has no room key (ranked, tournament and event rooms never take apps).
+- **No Apps tile.** Applications are switched off on the site right now, or the room has no room key (ranked, tournament and event rooms never take apps).
+- **The room waits for an app screen instead of playing the classic game.** The application published a client in the last 30 days, so Word Bomb expects it to draw. Use an application that never ran with a client.
 - **"That app can't run games" when picking it.** Game mode is off, the application is deleted or banned, or its owner's account can't run applications.
 - **The room only shows normal syllables.** The process isn't running or never logged an ask, so check the terminal and that the right application is picked. The very first prompt of a match is always a normal one, since the room has nothing queued yet.
 - **No questions ever show up.** Questions only go to English players, so someone in the room has to play in English (`en-US`).
