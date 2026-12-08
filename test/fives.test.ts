@@ -11,7 +11,7 @@ const WORDS: Record<string, string[]> = {
 
 const ask = (count: number, languages: string[]) => ({ room: "TEST", count, languages });
 
-test("feeds 5 letter prompts cut from picked words, in every language the room plays", async () => {
+test("feeds 5 letter prompts cut from picked words in every language the room plays, leaving out ones too few words contain", async () => {
   const picked = new Map<string, number>();
   const words = createTestWords({
     pick: ({ language }) => {
@@ -19,9 +19,10 @@ test("feeds 5 letter prompts cut from picked words, in every language the room p
       picked.set(language, n + 1);
       return WORDS[language]?.[n % 6] ?? null;
     },
-    count: () => 100,
+    count: (pattern) => (pattern.includes("N") ? 12 : 100),
   });
-  const prompts = await new FiveLetters(words).next(ask(6, ["en-US", "fr-FR"]));
+  const fives = new FiveLetters(words);
+  const prompts = await fives.next(ask(6, ["en-US", "fr-FR"]));
   assert.equal(prompts.length, 6);
   assert.deepEqual(new Set(prompts.map((prompt) => prompt.language)), new Set(["en-US", "fr-FR"]));
   for (const prompt of prompts) {
@@ -29,6 +30,9 @@ test("feeds 5 letter prompts cut from picked words, in every language the room p
     assert.equal([...prompt.syllable].length, 5);
     assert.ok(WORDS[prompt.language ?? ""]?.some((word) => solves(word, prompt.syllable, prompt.match)));
   }
+  const inside = (await fives.next(ask(100, ["en-US", "fr-FR"]))).flatMap((prompt) => ("syllable" in prompt && prompt.match === "contains" ? [prompt.syllable] : []));
+  assert.ok(inside.length);
+  assert.deepEqual(inside.filter((syllable) => syllable.includes("N")), []);
 });
 
 test("stops asking for words until the daily quota resets", async (t) => {

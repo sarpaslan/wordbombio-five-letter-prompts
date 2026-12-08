@@ -38,7 +38,7 @@ Same as `npm start`, but it restarts the process every time you save a file.
 npm test
 ```
 
-The tests run the feed on `createTestWords` from `@wordbombio/sdk/testing`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, and that a spent daily quota stops the picks until it resets.
+The tests run the feed on `createTestWords` from `@wordbombio/sdk/testing`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, that a chunk fewer than 30 words contain is left out, and that a spent daily quota stops the picks until it resets.
 
 ## How it plays
 
