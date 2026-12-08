@@ -58,7 +58,7 @@ Turns never wait for this process: when it's slow, offline or out of prompts, th
 | `src/fives.ts` | A pool of 5 letter prompts per language, built from word picks and counts |
 | `test/fives.test.ts` | The feed on a stand-in for `bot.words` |
 
-A language's pool starts empty, so its first ask waits for 8 picks and their counts. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks or counts, so a busy feed stays far under the daily quotas (10,000 `pick` and 10,000 `count` calls).
+A language's pool starts empty, so its first ask waits for 8 picks and their counts. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks or counts, so a busy feed stays far under the daily quotas (10,000 `pick` and 10,000 `count` calls). The pools live in memory, so a restart fills them again from scratch.
 
 To make it yours, change `LENGTH` in `src/fives.ts` for another prompt length (1 to 6 letters; words are picked at least 2 letters longer), `POOL` for a bigger or smaller pool, or the `pick` query for rarer words.
 
@@ -71,5 +71,5 @@ To make it yours, change `LENGTH` in `src/fives.ts` for another prompt length (1
 - **`FORBIDDEN` in the terminal, or "That app can't run games" when picking it.** Game mode is off, the application is deleted or banned, or its owner's account can't run applications.
 - **The room only shows normal syllables.** The process isn't running or never logged an ask, so check the terminal and that the right application is picked.
 - **`no words for ...`.** Word picks failed for that language. Its players get normal Word Bomb syllables, and the feed tries that language again a minute later.
-- **`QUOTA_SPENT` in the terminal.** The application used today's 10,000 `pick` or `count` calls. The feed waits for the quota to reset at 00:00 UTC, and rooms play normal Word Bomb syllables meanwhile. It stops picking once a language's pool is full, so this only happens with many languages or other code on the same key.
+- **`QUOTA_SPENT` in the terminal.** The application used today's 10,000 `pick` or `count` calls. The feed waits for the quota to reset at 00:00 UTC, and rooms play normal Word Bomb syllables meanwhile. Every restart, including each save under `npm run dev`, fills the pools again from scratch, at about 180 picks and several hundred counts for each language rooms ask for, so a day of restarts spends the quota fast.
 - **`REPLACED`.** Another process connected with the same key. Run one process per application.
