@@ -62,5 +62,5 @@ To make it yours, change `LENGTH` in `src/fives.ts` for another prompt length (1
 - **`FORBIDDEN` in the terminal, or "That app can't run games" when picking it.** Game mode is off, the application is deleted or banned, or its owner's account can't run applications.
 - **The room only shows normal syllables.** The process isn't running or never logged an ask, so check the terminal and that the right application is picked.
 - **`no words for ...`.** Word picks failed for that language. Its players get normal Word Bomb syllables, and the feed tries that language again a minute later.
-- **`RATE_LIMITED` errors.** Each application gets 10,000 `pick` calls a day. The feed stops picking once a language's pool is full, so this only happens with many languages or other code on the same key.
+- **`QUOTA_SPENT` in the terminal.** The application used today's 10,000 `pick` or `count` calls. The feed waits for the quota to reset at 00:00 UTC, and rooms play normal Word Bomb syllables meanwhile. It stops picking once a language's pool is full, so this only happens with many languages or other code on the same key.
 - **`REPLACED`.** Another process connected with the same key. Run one process per application.

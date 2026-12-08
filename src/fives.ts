@@ -1,4 +1,4 @@
-import type { FedPrompt, FeedMatch, PromptAsk, Words } from "@wordbombio/sdk";
+import { WordBombError, type FedPrompt, type FeedMatch, type PromptAsk, type Words } from "@wordbombio/sdk";
 
 const LENGTH = 5;
 const WORD: [number, number] = [LENGTH + 2, 14];
@@ -69,7 +69,8 @@ export class FiveLetters {
       if (!sizeOf(pool)) pool.retryAt = Date.now() + RETRY_MS;
     } catch (e) {
       console.error(`[fives] no words for ${language}:`, e instanceof Error ? e.message : e);
-      pool.retryAt = Date.now() + RETRY_MS;
+      const spent = e instanceof WordBombError && e.code === "QUOTA_SPENT";
+      pool.retryAt = Date.now() + (spent ? (e.retryAfterMs ?? RETRY_MS) : RETRY_MS);
     } finally {
       pool.growing = null;
     }
