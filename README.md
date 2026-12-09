@@ -38,7 +38,7 @@ Same as `npm start`, but it restarts the process every time you save a file.
 npm test
 ```
 
-The tests run the feed on `createTestWords` from `@wordbombio/sdk/testing`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, that a chunk fewer than 30 words contain is left out, and that a spent daily quota stops the picks until it resets.
+The tests ask the feed for prompts like a room does with `createTestFeed` from `@wordbombio/sdk/testing`, and its words come from `createTestWords`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, that a chunk fewer than 30 words contain is left out, and that a spent daily quota stops the picks until it resets.
 
 ## How it plays
 
@@ -56,7 +56,7 @@ Turns never wait for this process: when it's slow, offline or out of prompts, th
 |---|---|
 | `server.ts` | Connects with the key from `.env` and answers every ask with `fives.next(ask)` |
 | `src/fives.ts` | A pool of 5 letter prompts per language, built from word picks and counts |
-| `test/fives.test.ts` | The feed on a stand-in for `bot.words` |
+| `test/fives.test.ts` | The feed, asked like a room asks it, on a stand-in for `bot.words` |
 
 A language's pool starts empty, so its first ask waits for 8 picks and their counts. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks or counts, so a busy feed stays far under the daily quotas (10,000 `pick` and 10,000 `count` calls). The pools live in memory, so a restart fills them again from scratch.
 

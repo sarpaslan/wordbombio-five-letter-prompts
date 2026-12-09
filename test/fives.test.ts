@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { solves, WordBombError } from "@wordbombio/sdk";
-import { createTestWords } from "@wordbombio/sdk/testing";
+import { solves, WordBombError, type Words } from "@wordbombio/sdk";
+import { createTestFeed, createTestWords } from "@wordbombio/sdk/testing";
 import { FiveLetters } from "../src/fives.js";
 
 const WORDS: Record<string, string[]> = {
@@ -9,7 +9,10 @@ const WORDS: Record<string, string[]> = {
   "fr-FR": ["MAGNIFIQUE", "ORDINATEUR", "CHOCOLATIER", "ATMOSPHERE", "PAPILLONS", "BOULANGERIE"],
 };
 
-const ask = (count: number, languages: string[]) => ({ room: "TEST", count, languages });
+const feed = (words: Words) => {
+  const fives = new FiveLetters(words);
+  return createTestFeed((ask) => fives.next(ask));
+};
 
 test("feeds 5 letter prompts cut from picked words in every language the room plays, leaving out ones too few words contain", async () => {
   const picked = new Map<string, number>();
@@ -21,8 +24,8 @@ test("feeds 5 letter prompts cut from picked words in every language the room pl
     },
     count: (pattern) => (pattern.includes("N") ? 12 : 100),
   });
-  const fives = new FiveLetters(words);
-  const prompts = await fives.next(ask(6, ["en-US", "fr-FR"]));
+  const room = feed(words);
+  const prompts = await room.ask(6, ["en-US", "fr-FR"]);
   assert.equal(prompts.length, 6);
   assert.deepEqual(new Set(prompts.map((prompt) => prompt.language)), new Set(["en-US", "fr-FR"]));
   for (const prompt of prompts) {
@@ -30,7 +33,7 @@ test("feeds 5 letter prompts cut from picked words in every language the room pl
     assert.equal([...prompt.syllable].length, 5);
     assert.ok(WORDS[prompt.language ?? ""]?.some((word) => solves(word, prompt.syllable, prompt.match)));
   }
-  const inside = (await fives.next(ask(100, ["en-US", "fr-FR"]))).flatMap((prompt) => ("syllable" in prompt && prompt.match === "contains" ? [prompt.syllable] : []));
+  const inside = (await room.ask(32, ["en-US", "fr-FR"])).flatMap((prompt) => ("syllable" in prompt && prompt.match === "contains" ? [prompt.syllable] : []));
   assert.ok(inside.length);
   assert.deepEqual(inside.filter((syllable) => syllable.includes("N")), []);
 });
@@ -43,14 +46,14 @@ test("stops asking for words until the daily quota resets", async (t) => {
       throw new WordBombError("QUOTA_SPENT", "bot.words.pick: the application used today's pick quota", undefined, 3_600_000);
     },
   });
-  const fives = new FiveLetters(words);
+  const room = feed(words);
   const picks = () => words.calls.filter((call) => call.op === "pick").length;
-  assert.deepEqual(await fives.next(ask(4, ["en-US"])), []);
+  assert.deepEqual(await room.ask(4), []);
   const spent = picks();
   t.mock.timers.tick(120_000);
-  assert.deepEqual(await fives.next(ask(4, ["en-US"])), []);
+  assert.deepEqual(await room.ask(4), []);
   assert.equal(picks(), spent);
   t.mock.timers.tick(3_600_000);
-  await fives.next(ask(4, ["en-US"]));
+  await room.ask(4);
   assert.ok(picks() > spent);
 });
