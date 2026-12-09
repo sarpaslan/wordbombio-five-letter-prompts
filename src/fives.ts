@@ -1,4 +1,5 @@
 import { WordBombError, type FedPrompt, type FeedMatch, type PromptAsk, type Words } from "@wordbombio/sdk";
+import type { options } from "./options.js";
 
 const LENGTH = 5;
 const WORD: [number, number] = [LENGTH + 2, 14];
@@ -27,8 +28,8 @@ export class FiveLetters {
 
   constructor(private readonly words: Words) {}
 
-  async next(ask: PromptAsk): Promise<FedPrompt[]> {
-    const decks = await Promise.all(ask.languages.map((language) => this.deck(language)));
+  async next(ask: PromptAsk<typeof options>): Promise<FedPrompt[]> {
+    const decks = await Promise.all(ask.languages.map((language) => this.deck(language, ask.options.edges)));
     const out: FedPrompt[] = [];
     for (let i = 0; out.length < ask.count && decks.some((deck) => deck.length); i++) {
       const five = decks[i % decks.length]?.pop();
@@ -37,7 +38,7 @@ export class FiveLetters {
     return out;
   }
 
-  private async deck(language: string): Promise<FedPrompt[]> {
+  private async deck(language: string, edges: boolean): Promise<FedPrompt[]> {
     let pool = this.pools.get(language);
     if (!pool) {
       pool = { contains: [], edges: [], growing: null, retryAt: 0 };
@@ -45,7 +46,7 @@ export class FiveLetters {
     }
     if (sizeOf(pool) < POOL && Date.now() >= pool.retryAt) pool.growing ??= this.grow(pool, language);
     if (!sizeOf(pool)) await pool.growing;
-    return shuffle([...pool.contains, ...pool.edges]).map((five) => ({ ...five, language }));
+    return shuffle([...pool.contains, ...(edges ? pool.edges : [])]).map((five) => ({ ...five, language }));
   }
 
   private async grow(pool: Pool, language: string): Promise<void> {

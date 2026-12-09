@@ -38,7 +38,7 @@ Same as `npm start`, but it restarts the process every time you save a file.
 npm test
 ```
 
-The tests ask the feed for prompts like a room does with `createTestFeed` from `@wordbombio/sdk/testing`, and its words come from `createTestWords`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, that a chunk fewer than 30 words contain is left out, and that a spent daily quota stops the picks until it resets.
+The tests ask the feed for prompts like a room does with `createTestFeed` from `@wordbombio/sdk/testing`, and its words come from `createTestWords`, a stand-in for `bot.words` with fixed answers, so they need no key and connect to nothing. They check that prompts come out 5 letters long in every language a room asks for, that a chunk fewer than 30 words contain is left out, that the host can turn starts and ends prompts off, and that a spent daily quota stops the picks until it resets.
 
 ## How it plays
 
@@ -50,12 +50,21 @@ The tests ask the feed for prompts like a room does with `createTestFeed` from `
 
 Turns never wait for this process: when it's slow, offline or out of prompts, the room plays normal Word Bomb syllables and asks again. Rooms with app prompts give no rewards.
 
+## Options
+
+Hosts pick this in room settings before a match. `src/options.ts` declares it, `server.ts` passes it to `bot.prompts`, and every ask brings the room's value in `ask.options`.
+
+| Option | |
+|---|---|
+| Starts and ends prompts | On by default, mixing in one starts or ends prompt for every 3 contains ones. Off feeds contains prompts only. |
+
 ## How the code is laid out
 
 | | |
 |---|---|
-| `server.ts` | Connects with the key from `.env` and answers every ask with `fives.next(ask)` |
+| `server.ts` | Connects with the key from `.env`, declares the options and answers every ask with `fives.next(ask)` |
 | `src/fives.ts` | A pool of 5 letter prompts per language, built from word picks and counts |
+| `src/options.ts` | The option hosts pick |
 | `test/fives.test.ts` | The feed, asked like a room asks it, on a stand-in for `bot.words` |
 
 A language's pool starts empty, so its first ask waits for 8 picks and their counts. After that every ask is answered right away with a random mix from the pool while 8 more picks run in the background, until the pool holds 240 prompts. From then on it makes no more picks or counts, so a busy feed stays far under the daily quotas (10,000 `pick` and 10,000 `count` calls). The pools live in memory, so a restart fills them again from scratch.

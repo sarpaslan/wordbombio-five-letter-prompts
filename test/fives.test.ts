@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { solves, WordBombError, type Words } from "@wordbombio/sdk";
 import { createTestFeed, createTestWords } from "@wordbombio/sdk/testing";
 import { FiveLetters } from "../src/fives.js";
+import { options } from "../src/options.js";
 
 const WORDS: Record<string, string[]> = {
   "en-US": ["INTERNATIONAL", "BOOKKEEPER", "UMBRELLAS", "ADVENTURE", "TELEPHONE", "WONDERFUL"],
@@ -11,7 +12,7 @@ const WORDS: Record<string, string[]> = {
 
 const feed = (words: Words) => {
   const fives = new FiveLetters(words);
-  return createTestFeed((ask) => fives.next(ask));
+  return createTestFeed((ask) => fives.next(ask), { options: { defs: options } });
 };
 
 test("feeds 5 letter prompts cut from picked words in every language the room plays, leaving out ones too few words contain", async () => {
@@ -36,6 +37,17 @@ test("feeds 5 letter prompts cut from picked words in every language the room pl
   const inside = (await room.ask(32, ["en-US", "fr-FR"])).flatMap((prompt) => ("syllable" in prompt && prompt.match === "contains" ? [prompt.syllable] : []));
   assert.ok(inside.length);
   assert.deepEqual(inside.filter((syllable) => syllable.includes("N")), []);
+});
+
+test("mixes in starts and ends prompts unless the host turns them off", async () => {
+  let n = 0;
+  const room = feed(createTestWords({ pick: () => WORDS["en-US"]?.[n++ % 6] ?? null, count: () => 100 }));
+  const matches = async () => (await room.ask(32)).map((prompt) => ("syllable" in prompt ? prompt.match : "question"));
+  assert.ok((await matches()).some((match) => match === "starts" || match === "ends"));
+  room.setOptions({ edges: false });
+  const plain = await matches();
+  assert.ok(plain.length);
+  assert.ok(plain.every((match) => match === "contains"));
 });
 
 test("stops asking for words until the daily quota resets", async (t) => {
