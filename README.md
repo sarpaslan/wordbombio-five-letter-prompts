@@ -4,6 +4,10 @@ A Word Bomb game mode with no client of its own. Without an `index.html`, Word B
 
 There's no client and no game state here, just one small Node process built on `bot.prompts` and `bot.words.pick` from `@wordbombio/sdk`.
 
+<img src="docs/classic.webp" width="480" alt="The classic game with a 5 letter prompt">
+
+*Word Bomb's classic circle game with a 5 letter prompt: UNDAT, from words like FOUNDATION.*
+
 ## Run it
 
 You need Node 22.12 or newer.
