@@ -85,4 +85,4 @@ To make it yours, change `LENGTH` in `src/fives.ts` for another prompt length (1
 - **The room only shows normal syllables.** The process isn't running or never logged an ask, so check the terminal and that the right application is picked.
 - **`no words for ...`.** Word picks failed for that language. Its players get normal Word Bomb syllables, and the feed tries that language again a minute later.
 - **`QUOTA_SPENT` in the terminal.** The application used today's 10,000 `pick` or `count` calls. The feed waits for the quota to reset at 00:00 UTC, and rooms play normal Word Bomb syllables meanwhile. Every restart, including each save under `npm run dev`, fills the pools again from scratch, at about 180 picks and several hundred counts for each language rooms ask for, so a day of restarts spends the quota fast.
-- **`REPLACED`.** Another process connected with the same key. Run one process per application.
+- **`ALREADY_RUNNING`.** Another process is running with the same key. This one takes over by itself within a minute of the other stopping. Run one process per application.
